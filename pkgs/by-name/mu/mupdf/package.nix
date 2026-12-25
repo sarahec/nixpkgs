@@ -86,6 +86,9 @@ stdenv.mkDerivation rec {
     ./fix-cpp-build.patch
     # 1.28.5 dropped pipcl.py and now tries to install it with pip.
     ./disable-autovenv.patch
+    # libclang 23 resolves some typedefs to forward declarations and names
+    # anonymous nested records, breaking python wrapper generation.
+    ./python-wrapper-type-definition.patch
   ];
 
   postPatch = ''

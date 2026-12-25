@@ -1,0 +1,36 @@
+--- a/scripts/wrap/parse.py
++++ b/scripts/wrap/parse.py
+@@ -120,6 +120,10 @@
+         cursor2 = cursor.underlying_typedef_type.get_declaration()
+     else:
+         cursor2 = cursor
++    if not cursor2.is_definition():
++        cursor2_definition = cursor2.get_definition()
++        if cursor2_definition:
++            cursor2 = cursor2_definition
+ 
+     if 0:
+         # Diagnostics to show the difference between
+@@ -155,6 +159,11 @@
+ 
+     ret = list()
+     for cursor3 in cursor2.get_children():
++        if not include_empty and cursor3.kind in (
++                state.clang.cindex.CursorKind.STRUCT_DECL,
++                state.clang.cindex.CursorKind.UNION_DECL,
++                ):
++            continue
+         if include_empty or cursor3.spelling:
+             ret.append(cursor3)
+     if not ret:
+@@ -252,6 +261,10 @@
+                     if verbose:
+                         jlib.log( 'There is a keep() fn for this type so it uses reference counting: {keep_name=}')
+                     base_type_cursor = get_base_type( type_).get_declaration()
++                    if not base_type_cursor.is_definition():
++                        base_type_cursor_definition = base_type_cursor.get_definition()
++                        if base_type_cursor_definition:
++                            base_type_cursor = base_type_cursor_definition
+                     if base_type_cursor.is_definition():
+                         if verbose:
+                             jlib.log( 'Type definition is available so we look for .refs member: {key=} {type_.spelling=} {fileline(base_type_cursor)=}')
