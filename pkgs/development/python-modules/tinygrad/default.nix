@@ -9,7 +9,7 @@
   replaceVars,
   addDriverRunpath,
   cudaPackages,
-  llvmPackages,
+  llvmPackages_21,
   ocl-icd,
   rocmPackages,
 
@@ -57,6 +57,10 @@
   cudaSupport ? config.cudaSupport,
   rocmSupport ? config.rocmSupport,
 }:
+
+let
+  llvmPackages = llvmPackages_21;
+in
 
 buildPythonPackage (finalAttrs: {
   pname = "tinygrad";
