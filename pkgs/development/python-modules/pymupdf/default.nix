@@ -62,6 +62,8 @@ buildPythonPackage (finalAttrs: {
   patches = [
     # `conftest.py` tries to run `pip install` to install test dependencies.
     ./conftest-dont-pip-install.patch
+    # typing.ByteString is deprecated in Python 3.15.
+    ./python315-bytestring.patch
     # CVE-2026-82035
     (fetchpatch {
       name = "extract_objects-avoid-path-escape-from-directory.patch";
