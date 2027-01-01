@@ -19,6 +19,10 @@ stdenv.mkDerivation (finalAttrs: {
     hash = "sha256-GnFlvZCEzSCcBVLjFWLe+AKXVA6UMs/gycrOJ2TBqrE=";
   };
 
+  patches = [
+    ./fix-unused-mallinfo-globals.patch
+  ];
+
   cmakeFlags = [
     (lib.cmakeBool "HMAT_GIT_VERSION" false)
     # Find BLAS/LAPACK via pkg-config to avoid linking against Accelerate on Darwin.
