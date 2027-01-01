@@ -40,7 +40,7 @@ buildPythonPackage (finalAttrs: {
   ]
   ++ lib.flatten (builtins.attrValues finalAttrs.passthru.optional-dependencies);
 
-  preCheck = ''
+  preInstall = ''
     export NUMBA_CACHE_DIR=$(mktemp -d)
   '';
 
