@@ -23,6 +23,10 @@ buildPythonPackage (finalAttrs: {
     hash = "sha256-c+ZUTeckWsCsGNYQmrhFZxoIIbjgkIT5eQG78leUZ1A=";
   };
 
+  patches = [
+    ./fix-plscan-infinite-bridges.patch
+  ];
+
   build-system = [ setuptools ];
 
   dependencies = [

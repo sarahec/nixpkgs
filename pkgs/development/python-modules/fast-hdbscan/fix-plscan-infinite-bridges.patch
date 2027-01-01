@@ -1,0 +1,37 @@
+--- a/fast_hdbscan/layer_clusters.py
++++ b/fast_hdbscan/layer_clusters.py
+@@ -193,18 +193,31 @@
+     n_rows = cluster_tree.child.shape[0]
+     for idx in range(n_rows - 1, 0, -2):
+         out_idx = cluster_tree.child[idx] - n_points
++        parent = cluster_tree.parent[idx] - n_points
+         parents[out_idx - 1 : out_idx + 1] = cluster_tree.parent[idx]
+         lv = cluster_tree.lambda_val[idx]
++        if lv == 0:
++            # An infinite bridge joins independent components. Each ends
++            # at its own size, and their artificial parent is never a leaf.
++            size_births[parent] = n_points
++            for row in (idx - 1, idx):
++                child = cluster_tree.child[row] - n_points
++                if size_births[child] == n_points:
++                    # Another artificial join lower down the bridge chain.
++                    size_births[child] = min_size
++                    size_deaths[child] = min_size
++                else:
++                    size_deaths[child] = cluster_tree.child_size[row]
++                lambda_deaths[child] = 0.0
++            continue
+         if lv > 0.0:
+             lambda_deaths[out_idx - 1 : out_idx + 1] = np.exp(-1.0 / lv)
+         else:
+-            # lambda_val == 0 means infinite distance (disconnected components);
+-            # treat as if the split happened at the very bottom of the hierarchy.
+             lambda_deaths[out_idx - 1 : out_idx + 1] = 0.0
+ 
+         death_size = cluster_tree.child_size[idx - 1 : idx + 1].min()
+         size_deaths[out_idx - 1 : out_idx + 1] = death_size
+-        size_births[cluster_tree.parent[idx] - n_points] = max(
++        size_births[parent] = max(
+             size_births[out_idx - 1], size_births[out_idx], death_size
+         )
+ 
